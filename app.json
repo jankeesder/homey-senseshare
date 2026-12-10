@@ -172,8 +172,7 @@
       ],
       "images": {
         "small": "/drivers/opensensemap/assets/images/small.png",
-        "large": "/drivers/opensensemap/assets/images/large.png",
-        "xlarge": "/drivers/opensensemap/assets/images/xlarge.png"
+        "large": "/drivers/opensensemap/assets/images/large.png"
       },
       "pair": [
         {

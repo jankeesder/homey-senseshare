@@ -125,7 +125,7 @@ homey app run
 
 - De tests gebruiken de ingebouwde test runner van Node (`node --test`). Alle HTTP-verkeer gaat via een nep-`fetch`. `test/helpers/no-network.js` blokkeert daarnaast elke echte netwerkverbinding, zodat er in tests nooit data naar openSenseMap gaat.
 - `homey app run` installeert de app tijdelijk op je Homey (verdwijnt na Ctrl+C). `homey app install` installeert hem blijvend.
-- Afbeeldingen opnieuw maken: `python3 scripts/generate-images.py` (Pillow).
+- Afbeeldingen opnieuw maken: `python3 scripts/generate-images.py` (Pillow). De app-afbeelding wordt getekend; de driver-afbeelding komt uit de vrijstaande foto `scripts/source/weather-station.png` (wordt niet meegepubliceerd, `scripts/` staat in `.homeyignore`).
 
 ### Projectstructuur
 
