@@ -4,7 +4,7 @@ Homey-app (Apps SDK v3) die de metingen van je bestaande Homey-apparaten als ope
 
 - App-id: `nl.senseshare` (aanpassen: zie [Naam en id wijzigen](#naam-en-id-wijzigen))
 - Platform: Homey Pro en Homey Self-Hosted Server (`platforms: ["local"]`)
-- Permissie: `homey:manager:api` (om andere apparaten uit te lezen)
+- Permissie: `homey:manager:api`, alleen om te **lezen**: tijdens het koppelen de lijst met apparaten en hun numerieke capabilities, en bij elke upload alleen de gekoppelde apparaten. De app bedient of wijzigt nooit een apparaat. Homey toont bij installatie wel de waarschuwing dat de app toegang heeft tot de hele Homey.
 
 ## Waarom meedoen?
 
