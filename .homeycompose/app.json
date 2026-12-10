@@ -1,6 +1,6 @@
 {
   "id": "nl.senseshare",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "compatibility": ">=12.2.0",
   "sdk": 3,
   "platforms": ["local"],
@@ -27,5 +27,9 @@
     "name": "Jan-kees de Rijke"
   },
   "source": "https://github.com/jankeesder/homey-senseshare",
+  "support": "https://github.com/jankeesder/homey-senseshare/issues",
+  "bugs": {
+    "url": "https://github.com/jankeesder/homey-senseshare/issues"
+  },
   "brandColor": "#2F7D5B"
 }
