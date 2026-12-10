@@ -1,7 +1,7 @@
 {
   "name": {
-    "en": "senseBox",
-    "nl": "senseBox"
+    "en": "openSenseMap",
+    "nl": "openSenseMap"
   },
   "class": "sensor",
   "capabilities": ["last_upload", "upload_failures"],

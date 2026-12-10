@@ -9,7 +9,7 @@ const { createFakeFetch } = require('./helpers/fake-fetch');
 const { OpenSenseMapClient } = require('../lib/OpenSenseMapClient');
 const { AccountManager } = require('../lib/AccountManager');
 const SenseShareApp = require('../app');
-const SenseBoxDevice = require('../drivers/sensebox/device');
+const SenseBoxDevice = require('../drivers/opensensemap/device');
 
 const BOX_ID = 'f'.repeat(24);
 const TEMP = 'a'.repeat(24);

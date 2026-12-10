@@ -49,7 +49,7 @@ const devices = {
   'own-box': {
     id: 'own-box',
     name: 'Mijn senseBox',
-    driverId: `homey:app:${APP_ID}:sensebox`,
+    driverId: `homey:app:${APP_ID}:opensensemap`,
     capabilitiesObj: { upload_failures: { type: 'number', title: 'Mislukte uploads', value: 0 } },
   },
 };
@@ -151,13 +151,13 @@ describe('isOwnDevice', () => {
   const { isOwnDevice } = require('../lib/homeyDevices');
 
   it('recognizes this app\'s devices via driverId (API v3) without reading driverUri', () => {
-    const device = { driverId: `homey:app:${APP_ID}:sensebox` };
+    const device = { driverId: `homey:app:${APP_ID}:opensensemap` };
     Object.defineProperty(device, 'driverUri', { get() { throw new Error('driverUri must not be read'); } });
     assert.equal(isOwnDevice(device, APP_ID), true);
   });
 
   it('recognizes this app\'s devices via driverUri (API v2)', () => {
-    assert.equal(isOwnDevice({ driverUri: `homey:app:${APP_ID}`, driverId: 'sensebox' }, APP_ID), true);
+    assert.equal(isOwnDevice({ driverUri: `homey:app:${APP_ID}`, driverId: 'opensensemap' }, APP_ID), true);
   });
 
   it('does not match other apps, including ones whose id starts the same', () => {

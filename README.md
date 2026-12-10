@@ -38,7 +38,7 @@ Homey-app (Apps SDK v3) die de metingen van je bestaande Homey-apparaten als ope
 
 ### 2. Toevoegen in Homey
 
-1. Apparaat toevoegen → SenseShare → senseBox.
+1. Apparaat toevoegen → SenseShare → openSenseMap.
 2. Log in met je openSenseMap-e-mailadres (of gebruikersnaam) en wachtwoord. De login wordt meteen gecontroleerd; je krijgt een duidelijke melding bij een verkeerd wachtwoord of als openSenseMap niet bereikbaar is.
 3. Kies één of meer senseBoxen (naam en id worden getoond).
 4. Koppel in het scherm **Sensoren koppelen** elke sensor aan een Homey-apparaat en een capability, bijvoorbeeld *Weerstation – Temperatuur (measure_temperature)*. Laat een sensor leeg om hem over te slaan.
@@ -132,7 +132,7 @@ homey app run
 ```
 .homeycompose/            app-manifest en eigen capabilities (last_upload, upload_failures)
 app.js                    App: openSenseMap-client, accountbeheer, homey-api
-drivers/sensebox/
+drivers/opensensemap/
   driver.js               pairing, repair en Flow-kaarten
   device.js               uploadcyclus, retries, capabilities
   pair/koppelen.html      koppelscherm (pairing én repair)

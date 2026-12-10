@@ -81,7 +81,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensebox"
+            "filter": "driver_id=opensensemap"
           }
         ]
       }
@@ -101,7 +101,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensebox"
+            "filter": "driver_id=opensensemap"
           }
         ]
       },
@@ -123,7 +123,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=sensebox"
+            "filter": "driver_id=opensensemap"
           },
           {
             "name": "value",
@@ -156,8 +156,8 @@
   "drivers": [
     {
       "name": {
-        "en": "senseBox",
-        "nl": "senseBox"
+        "en": "openSenseMap",
+        "nl": "openSenseMap"
       },
       "class": "sensor",
       "capabilities": [
@@ -171,9 +171,9 @@
         "cloud"
       ],
       "images": {
-        "small": "/drivers/sensebox/assets/images/small.png",
-        "large": "/drivers/sensebox/assets/images/large.png",
-        "xlarge": "/drivers/sensebox/assets/images/xlarge.png"
+        "small": "/drivers/opensensemap/assets/images/small.png",
+        "large": "/drivers/opensensemap/assets/images/large.png",
+        "xlarge": "/drivers/opensensemap/assets/images/xlarge.png"
       },
       "pair": [
         {
@@ -254,7 +254,7 @@
           }
         }
       ],
-      "id": "sensebox",
+      "id": "opensensemap",
       "settings": [
         {
           "type": "group",

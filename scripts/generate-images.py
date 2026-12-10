@@ -633,7 +633,7 @@ def main():
 
     driver = driver_image()
     for name, size in (("small", (75, 75)), ("large", (500, 500)), ("xlarge", (1000, 1000))):
-        save(driver, ROOT / "drivers" / "sensebox" / "assets" / "images" / f"{name}.png", size)
+        save(driver, ROOT / "drivers" / "opensensemap" / "assets" / "images" / f"{name}.png", size)
 
 
 if __name__ == "__main__":
