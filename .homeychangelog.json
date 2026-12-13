@@ -1,7 +1,7 @@
 {
   "1.0.5": {
-    "en": "Boxes of one account no longer sign each other out when you signed in once with your e-mail address and once with your user name. One sign-in now lets all boxes of the account continue. A device that fails to start keeps uploading and shows why.",
-    "nl": "Boxen van één account loggen elkaar niet meer uit als je de ene keer met je e-mailadres en de andere keer met je gebruikersnaam inlogde. Eén keer inloggen laat nu alle boxen van het account verder gaan. Een apparaat dat niet goed opstart, blijft uploaden en toont waarom."
+    "en": "First version: share the readings of your Homey devices on openSenseMap.",
+    "nl": "Eerste versie: deel de metingen van je Homey-apparaten op openSenseMap."
   },
   "1.0.4": {
     "en": "First version: share the readings of your Homey devices on openSenseMap.",
