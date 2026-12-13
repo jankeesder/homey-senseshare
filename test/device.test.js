@@ -68,7 +68,7 @@ function sensorDevice() {
 }
 
 async function setup({
-  responses = [], remembered = box(), session = true, settings = {}, store = {},
+  responses = [], remembered = box(), session = true, settings = {}, store = {}, beforeInit = () => {},
 } = {}) {
   const homey = createHomey();
   const fetch = createFakeFetch(responses);
@@ -121,6 +121,7 @@ async function setup({
     },
   });
   devices.push(device);
+  beforeInit({ device, driver });
   await device.onInit();
 
   return {
@@ -301,6 +302,66 @@ describe('SenseBoxDevice', () => {
     assert.equal(device.getAvailable(), true);
     assert.equal(fetch.calls[3].headers.Authorization, 'fresh-token');
     assert.equal(fetch.calls[3].body.length, 2);
+  });
+
+  it('continues with its stored box after a sign-in for another box of the account', async () => {
+    const { device, fetch } = await setup({
+      settings: { upload_unchanged: false },
+      responses: [
+        { status: 401, json: { message: 'Box access token not valid!' } },
+        { status: 403, json: { message: 'Invalid JWT authorization.' } },
+        { status: 403, json: { message: 'Refresh token invalid or too old.' } },
+        ok,
+      ],
+    });
+    await assert.rejects(device.uploadNow());
+
+    await device.applyAccount(ACCOUNT, ACCOUNT);
+    await device.uploadNow();
+
+    assert.equal(device.getAvailable(), true);
+    assert.equal(device.needsLogin(), false);
+    assert.equal(device.getStoreValue('sensors').length, 2);
+    assert.equal(fetch.calls[3].headers.Authorization, 'box-token');
+  });
+
+  it('takes the box details from pairing before its first await', async () => {
+    const order = [];
+    await setup({
+      beforeInit: ({ device, driver }) => {
+        const take = driver.takeRememberedBox;
+        driver.takeRememberedBox = (id) => { order.push('take'); return take(id); };
+        const ensure = device._ensureCapabilities;
+        device._ensureCapabilities = async function ensureCapabilities() {
+          order.push('capabilities');
+          return ensure.call(this);
+        };
+      },
+    });
+
+    assert.deepEqual(order, ['take', 'capabilities']);
+  });
+
+  it('still schedules uploads when starting fails, shows why, and recovers after an upload', async () => {
+    const { device, homey } = await setup({
+      settings: { upload_unchanged: false },
+      responses: [ok],
+      beforeInit: ({ device: dev }) => {
+        const set = dev.setStoreValue;
+        dev.setStoreValue = async function setStoreValue(key, value) {
+          if (key === 'detailsFetchedAt') throw new Error('Store is full');
+          return set.call(this, key, value);
+        };
+      },
+    });
+
+    assert.equal(device.getAvailable(), false);
+    assert.equal(device._unavailableMessage, 'errors.unknown {"message":"Store is full"}');
+    assert.equal(homey.timers.list('interval').length, 1);
+
+    await device.uploadNow();
+
+    assert.equal(device.getAvailable(), true);
   });
 
   it('drops a batch that openSenseMap refuses and counts it as failed', async () => {

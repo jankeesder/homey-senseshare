@@ -62,6 +62,52 @@ describe('AccountManager.login', () => {
     assert.ok(!JSON.stringify(storage.data).includes('my-secret-password'));
   });
 
+  const signInAs = (token, refreshToken, name, email) => ({
+    status: 200, json: { token, refreshToken, data: { user: { name, email } } },
+  });
+
+  it('stores the session under the e-mail address openSenseMap reports, also for a sign-in with the user name', async () => {
+    const { storage, accounts } = setup([signInAs(makeJwt(NOW + 3600000), 'refresh-1', 'JanKees', 'Me@Example.TEST')]);
+
+    const key = await accounts.login(' JanKees ', 'pw');
+
+    assert.equal(key, 'me@example.test');
+    assert.deepEqual(Object.keys(storage.data[STORAGE_KEY]), ['me@example.test']);
+    assert.equal(storage.data[STORAGE_KEY][key].email, 'Me@Example.TEST');
+    assert.equal(storage.data[STORAGE_KEY][key].name, 'JanKees');
+    assert.deepEqual([...accounts.keysOf(key)], ['me@example.test', 'jankees']);
+  });
+
+  it('keeps one session when signing in once by e-mail address and once by user name', async () => {
+    // openSenseMap accepts only the newest refresh token of an account.
+    const { fetch, storage, accounts } = setup([
+      signInAs(makeJwt(NOW + 3600000, 'a'), 'refresh-1', 'jankees', 'me@example.test'),
+      signInAs(makeJwt(NOW + 3600000, 'b'), 'refresh-2', 'jankees', 'me@example.test'),
+      { status: 200, json: { token: makeJwt(NOW + 3600000, 'c'), refreshToken: 'refresh-3' } },
+    ]);
+
+    const byEmail = await accounts.login('me@example.test', 'pw');
+    const byName = await accounts.login('jankees', 'pw');
+    await accounts.getJwt(byEmail, { forceRefresh: true });
+
+    assert.equal(byName, byEmail);
+    assert.deepEqual(fetch.calls[2].body, { token: 'refresh-2' });
+    assert.deepEqual(Object.keys(storage.data[STORAGE_KEY]), ['me@example.test']);
+    assert.equal(storage.data[STORAGE_KEY][byEmail].name, 'jankees');
+  });
+
+  it('replaces a session that 1.0.4 stored under the user name', async () => {
+    const { storage, accounts } = setup([signInAs(makeJwt(NOW + 3600000), 'refresh-2', 'jankees', 'me@example.test')]);
+    storage.set(STORAGE_KEY, {
+      jankees: { email: 'jankees', token: 'old', refreshToken: 'refresh-1' },
+      'other@example.test': { email: 'other@example.test', token: 'x', refreshToken: 'y' },
+    });
+
+    await accounts.login('me@example.test', 'pw');
+
+    assert.deepEqual(Object.keys(storage.data[STORAGE_KEY]).sort(), ['me@example.test', 'other@example.test']);
+  });
+
   it('propagates invalid credentials', async () => {
     const { accounts } = setup([{ status: 403, json: { message: 'User and or password not valid!' } }]);
     await assert.rejects(accounts.login('me@example.test', 'wrong'), { kind: ErrorKind.INVALID_CREDENTIALS });
@@ -118,6 +164,7 @@ describe('AccountManager.getJwt', () => {
     assert.equal(storage.data[STORAGE_KEY][key].refreshToken, null);
     assert.equal(storage.data[STORAGE_KEY][key].email, 'me@example.test');
     assert.equal(accounts.hasValidSession(key), false);
+    assert.deepEqual([...accounts.keysOf(key)], ['me@example.test']);
   });
 
   it('keeps the session on a network error during refresh', async () => {

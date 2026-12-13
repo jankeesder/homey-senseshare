@@ -59,7 +59,7 @@ Homey-app (Apps SDK v3) die de metingen van je bestaande Homey-apparaten als ope
 Open het apparaat → instellingen → **Repareren**. Je komt in hetzelfde koppelscherm, met de knoppen:
 
 - **Sensorlijst opnieuw ophalen**: nadat je op opensensemap.org sensoren hebt toegevoegd of verwijderd.
-- **Opnieuw inloggen**: als de login verlopen is, of om een ander account te gebruiken.
+- **Opnieuw inloggen**: als de login verlopen is, of om een ander account te gebruiken. Sinds 1.0.5 geldt één login voor alle senseBoxen van dat account: apparaten die op een nieuwe login wachtten, gaan meteen weer verder.
 
 ### 5. Flow-kaarten
 
@@ -89,6 +89,7 @@ Open het apparaat → instellingen → **Repareren**. Je komt in hetzelfde koppe
   - Voor het versturen van metingen is alleen de **access token van de box** nodig. Die geeft openSenseMap mee bij het ophalen van je boxen. Hij gaat als kale waarde in de `Authorization`-header, zonder "Bearer".
   - Het account-JWT (1 uur geldig) en de refresh token (1 week geldig) zijn alleen nodig voor koppelen, de sensorlijst verversen en het ophalen van een nieuwe access token. Ze worden automatisch ververst.
   - openSenseMap staat maar **één geldige refresh token per account** toe: elke nieuwe login (ook op de website) maakt de vorige ongeldig. Daarom bewaart de app de tokens **per account** in de app-instellingen (niet per apparaat), zodat meerdere senseBoxen van hetzelfde account elkaar niet uitloggen. Verversen gebeurt één keer tegelijk per account.
+  - Sinds 1.0.5 is de sleutel van die sessie het **e-mailadres dat openSenseMap bij het inloggen teruggeeft**, ook als je met je gebruikersnaam inlogt. Eerder kreeg één account twee sessies als je de ene box met je e-mailadres en de andere met je gebruikersnaam koppelde, en logden die elkaar steeds uit. Een oude sessie onder de gebruikersnaam wordt bij de volgende login opgeruimd en de apparaten die hem gebruikten, gaan over naar de nieuwe.
   - Het **wachtwoord wordt niet opgeslagen** en nooit gelogd. Verloopt de login, dan gaat uploaden gewoon door met de access token van de box. Pas als openSenseMap die access token weigert (bijvoorbeeld omdat je hem op de website opnieuw hebt gegenereerd) en de login niet meer te verversen is, gaat het apparaat op *niet beschikbaar* met de melding om via Repareren opnieuw in te loggen.
 - Rate limits: openSenseMap heeft in de API (v11.3.0) geen rate limiting. De app stuurt per box maximaal één request per interval (minimaal 1 minuut), plus eventuele nieuwe pogingen. Een `429` wordt gerespecteerd (`Retry-After`).
 

@@ -51,11 +51,12 @@ class SenseBoxDriver extends Homey.Driver {
   }
 
   async onPair(session) {
-    const state = { accountKey: null, email: '', boxes: [], selectedIds: null };
+    const state = {
+      accountKey: null, email: '', boxes: [], selectedIds: null, remembered: new Set(),
+    };
 
     session.setHandler('login', async ({ username, password }) => {
-      state.accountKey = await this._login(username, password);
-      state.email = String(username || '').trim();
+      Object.assign(state, await this._login(username, password));
       state.boxes = [];
       state.selectedIds = null;
       return true;
@@ -99,6 +100,7 @@ class SenseBoxDriver extends Homey.Driver {
         const box = state.boxes.find((candidate) => candidate.id === id);
         if (!box) throw new Error(this.homey.__('errors.box_not_found'));
         this._rememberedBoxes.set(box.id, box);
+        state.remembered.add(box.id);
         return {
           name: box.name,
           data: { id: box.id },
@@ -112,6 +114,11 @@ class SenseBoxDriver extends Homey.Driver {
           },
         };
       });
+    });
+
+    // New devices take their box during onInit; drop what is left (cancelled, or adding failed).
+    session.setHandler('disconnect', async () => {
+      for (const id of state.remembered) this._rememberedBoxes.delete(id);
     });
   }
 
@@ -135,7 +142,7 @@ class SenseBoxDriver extends Homey.Driver {
     });
 
     session.setHandler('login', async ({ username, password }) => {
-      const accountKey = await this._login(username, password);
+      const { accountKey, email } = await this._login(username, password);
       let box;
       try {
         box = await this.homey.app.accounts.findBox(accountKey, device.getData().id);
@@ -143,7 +150,7 @@ class SenseBoxDriver extends Homey.Driver {
         throw new Error(this.homey.app.describeError(err));
       }
       if (!box) throw new Error(this.homey.__('errors.box_not_in_account'));
-      await device.applyAccount(accountKey, String(username || '').trim(), box);
+      await device.applyAccount(accountKey, email, box);
       return true;
     });
 
@@ -154,12 +161,30 @@ class SenseBoxDriver extends Homey.Driver {
   }
 
   async _login(username, password) {
+    const { accounts } = this.homey.app;
+    let accountKey;
     try {
-      return await this.homey.app.accounts.login(username, password);
+      accountKey = await accounts.login(username, password);
     } catch (err) {
       // Never log the credentials, only the kind of failure.
       this.log('openSenseMap sign-in failed:', err.kind || err.name);
       throw new Error(this.homey.app.describeError(err));
+    }
+    const { email } = accounts.getSession(accountKey);
+    await this._adoptDevices(accountKey, email);
+    return { accountKey, email };
+  }
+
+  /**
+   * One sign-in counts for every box of the account: devices that use it under
+   * its other name, or that wait for a new sign-in, continue with this session.
+   */
+  async _adoptDevices(accountKey, email) {
+    const keys = this.homey.app.accounts.keysOf(accountKey);
+    for (const device of this.getDevices()) {
+      const key = device.getStoreValue('accountKey');
+      if (!keys.has(key) || (key === accountKey && !device.needsLogin())) continue;
+      await device.applyAccount(accountKey, email).catch(this.error);
     }
   }
 

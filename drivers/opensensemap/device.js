@@ -28,11 +28,18 @@ class SenseBoxDevice extends Homey.Device {
       queue: new UploadQueue(),
     });
 
-    await this._ensureCapabilities();
-    await this._loadBoxDetails();
-
-    if (this.needsLogin()) {
-      await this.setUnavailable(this.homey.__('errors.auth_required')).catch(this.error);
+    // Take it before the first await: the driver drops it when pairing closes.
+    const remembered = this.driver.takeRememberedBox(this.getData().id);
+    try {
+      await this._ensureCapabilities();
+      await this._loadBoxDetails(remembered);
+      if (this.needsLogin()) {
+        await this.setUnavailable(this.homey.__('errors.auth_required')).catch(this.error);
+      }
+    } catch (err) {
+      // Keep uploading what is possible; a successful upload makes it available again.
+      this.error('Starting failed:', err.message);
+      await this.setUnavailable(this.homey.app.describeError(err)).catch(this.error);
     }
 
     this._startSchedule(this.getSettings());
@@ -150,14 +157,14 @@ class SenseBoxDevice extends Homey.Device {
     return box;
   }
 
-  /** Called by the repair flow after a successful sign-in. */
-  async applyAccount(accountKey, email, box) {
+  /** After a sign-in for this account: in repair (with the box), or for another box of the account. */
+  async applyAccount(accountKey, email, box = null) {
     await this.setStoreValue('accountKey', accountKey);
-    await this._applyBox(box);
+    if (box) await this._applyBox(box);
     await this.setStoreValue('needsLogin', false);
     await this.setSettings({ account: email }).catch(this.error);
     await this.setAvailable().catch(this.error);
-    this.log('Signed in again via repair');
+    this.log('Signed in to openSenseMap again');
   }
 
   // ---------------------------------------------------------------------------
@@ -344,8 +351,7 @@ class SenseBoxDevice extends Homey.Device {
     }
   }
 
-  async _loadBoxDetails() {
-    const remembered = this.driver.takeRememberedBox(this.getData().id);
+  async _loadBoxDetails(remembered) {
     if (remembered) {
       await this._applyBox(remembered);
       return;
